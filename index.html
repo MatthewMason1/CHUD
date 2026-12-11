@@ -32,6 +32,8 @@ body {
   transform-origin: center;
 }
 
+/* CHARACTER */
+
 .character {
   position: absolute;
   width: 280px;
@@ -39,7 +41,19 @@ body {
   left: 50%;
   transform: translate(-50%, -50%);
   image-rendering: pixelated;
+  transition:
+    transform 1s ease-in-out,
+    left 1s ease-in-out,
+    width 1s ease-in-out;
 }
+
+.character.smoking {
+  width: 269px;
+  left: calc(50% - 7px);
+  transform: translate(-50%, -50%) scale(1.55);
+}
+
+/* INVENTORY */
 
 .slot {
   position: absolute;
@@ -48,12 +62,20 @@ body {
   object-fit: contain;
   image-rendering: pixelated;
   cursor: pointer;
+  transition: opacity .4s ease;
+}
+
+.game.zoomed .slot {
+  opacity: .25;
+  pointer-events: none;
 }
 
 .top-left { top: 180px; left: 320px; }
 .top-right { top: 180px; right: 320px; }
 .bottom-left { bottom: 144px; left: 256px; }
 .bottom-right { bottom: 144px; right: 256px; }
+
+/* STATS */
 
 .stats {
   position: absolute;
@@ -63,6 +85,14 @@ body {
   padding: 15px;
   background: rgba(0,0,0,.8);
   border: 2px solid white;
+}
+
+.clock {
+  font-size: 27px;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 15px;
+  letter-spacing: 2px;
 }
 
 .stat {
@@ -88,6 +118,8 @@ body {
   font-weight: bold;
 }
 
+/* SHOP */
+
 .shop {
   position: absolute;
   right: 25px;
@@ -96,6 +128,8 @@ body {
   padding: 15px;
   background: rgba(0,0,0,.85);
   border: 2px solid white;
+  display: none;
+  z-index: 5;
 }
 
 .shop h2 {
@@ -108,6 +142,8 @@ body {
   padding: 10px;
   margin-bottom: 10px;
 }
+
+/* BUTTONS */
 
 button {
   border: 1px solid white;
@@ -126,6 +162,63 @@ button:hover {
   width: 100%;
 }
 
+/* SHOP ICON */
+
+.shop-toggle {
+  position: absolute;
+  top: 25px;
+  right: 285px;
+  width: 85px;
+  height: 85px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  z-index: 6;
+  margin: 0;
+}
+
+.shop-toggle img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.shop-toggle:hover {
+  background: transparent;
+  transform: none;
+}
+
+/* SLEEP BUTTON */
+
+.sleep-button {
+  position: absolute;
+  right: 35px;
+  bottom: 115px;
+  width: 110px;
+  height: 110px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  margin: 0;
+}
+
+.sleep-button img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.sleep-button:hover {
+  background: transparent;
+  transform: none;
+}
+
+/* MESSAGE */
+
 .message {
   position: absolute;
   bottom: 20px;
@@ -135,6 +228,8 @@ button:hover {
   padding: 12px 20px;
   font-size: 14px;
   white-space: nowrap;
+  transition: opacity .3s;
+  z-index: 10;
 }
 
 </style>
@@ -145,17 +240,21 @@ button:hover {
 <div class="game" id="game">
 
   <!-- CHARACTER -->
+
   <img class="character" id="character" src="chud_idle.gif" alt="CHUD">
 
-  <!-- INVENTORY SLOTS -->
+  <!-- INVENTORY -->
+
   <img class="slot top-left" id="slot0" src="add_box.gif" onclick="useItem(0)">
   <img class="slot top-right" id="slot1" src="add_box.gif" onclick="useItem(1)">
   <img class="slot bottom-left" id="slot2" src="add_box.gif" onclick="useItem(2)">
   <img class="slot bottom-right" id="slot3" src="add_box.gif" onclick="useItem(3)">
 
   <!-- STATS -->
+
   <div class="stats">
-    <h2>CHUD STATS</h2>
+
+    <div class="clock" id="clock">12:00 AM</div>
 
     <div class="stat">
       DOPAMINE: <span id="dopamineText">50</span>%
@@ -180,10 +279,32 @@ button:hover {
       HEALTH: <span id="healthText">100</span>%
       <div class="bar"><div class="fill" id="healthBar"></div></div>
     </div>
+
+    <div class="stat">
+      HUNGER: <span id="hungerText">100</span>%
+      <div class="bar"><div class="fill" id="hungerBar"></div></div>
+    </div>
+
+    <div class="stat">
+      IQ: <span id="iqText">100</span>
+    </div>
+
+    <div class="stat">
+      ADDICTION: <span id="addictionText">None</span>
+    </div>
+
   </div>
 
+  <!-- SHOP ICON -->
+
+  <button class="shop-toggle" onclick="toggleShop()" title="Shop">
+    <img src="pillicon.gif" alt="Shop">
+  </button>
+
   <!-- SHOP -->
-  <div class="shop">
+
+  <div class="shop" id="shop">
+
     <h2>ROOM SHOP</h2>
 
     <div class="shop-item">
@@ -199,7 +320,16 @@ button:hover {
     <p style="font-size:11px;color:#aaa">
       Click an inventory slot to use an item.
     </p>
+
   </div>
+
+  <!-- SLEEP BUTTON -->
+
+  <button class="sleep-button" onclick="sleep()" title="Sleep">
+    <img src="sleepicon.gif" alt="Sleep">
+  </button>
+
+  <!-- MESSAGE -->
 
   <div class="message" id="message">
     Welcome to CHUD's apartment.
@@ -208,9 +338,14 @@ button:hover {
 </div>
 
 <script>
+
 const game = document.getElementById("game");
+const character = document.getElementById("character");
+
+// RESPONSIVE GAME
 
 function resizeGame() {
+
   const scale = Math.min(
     window.innerWidth / 1280,
     window.innerHeight / 720
@@ -230,24 +365,185 @@ let stats = {
   dopamine: 50,
   energy: 100,
   hygiene: 100,
-  health: 100
+  health: 100,
+  hunger: 100,
+  iq: 100
 };
 
 let inventory = [null, null, null, null];
 
-// CHUD CHARACTER ANIMATION
+let addiction = {
+  weed: 0
+};
+
+let smokedGrams = 0;
+
+let isSmoking = false;
+let isSleeping = false;
 
 let smokingTimeout;
 
-function smoke() {
-  const character = document.getElementById("character");
+// GAME CLOCK
+// One in-game minute = one real-life second.
 
-  character.src = "chud_smoke.gif";
+let gameMinutes = 0;
+
+function getClockText() {
+
+  let totalMinutes = gameMinutes % 1440;
+
+  let hours = Math.floor(totalMinutes / 60);
+  let minutes = totalMinutes % 60;
+
+  let period = hours >= 12 ? "PM" : "AM";
+
+  let displayHour = hours % 12;
+
+  if (displayHour === 0) displayHour = 12;
+
+  return (
+    displayHour + ":" +
+    String(minutes).padStart(2, "0") +
+    " " + period
+  );
+}
+
+function updateClock() {
+  document.getElementById("clock").textContent = getClockText();
+}
+
+function isSleepTime() {
+
+  const hour = Math.floor((gameMinutes % 1440) / 60);
+
+  return hour >= 21 || hour < 3;
+}
+
+// GAME TIME
+
+setInterval(() => {
+
+  if (isSleeping) return;
+
+  gameMinutes++;
+
+  updateClock();
+
+}, 1000);
+
+// SLEEP
+
+function sleep() {
+
+  if (isSleeping || isSmoking) return;
+
+  if (!isSleepTime()) {
+    message("CHUD can only sleep between 9 PM and 3 AM!");
+    return;
+  }
+
+  isSleeping = true;
+
+  character.src = "chud_sleep.gif";
+
+  message("CHUD is sleeping...");
+
+  setTimeout(() => {
+
+    const currentDay = Math.floor(gameMinutes / 1440);
+
+    // Wake up at 7 AM.
+
+    gameMinutes = currentDay * 1440 + 420;
+
+    isSleeping = false;
+
+    character.src = "chud_idle.gif";
+
+    stats.energy = 100;
+    stats.hunger = Math.max(0, stats.hunger - 10);
+
+    updateClock();
+    updateGame();
+
+    message("CHUD woke up at 7:00 AM.");
+
+  }, 5000);
+}
+
+// SHOP TOGGLE
+
+function toggleShop() {
+
+  const shop = document.getElementById("shop");
+
+  shop.style.display =
+    shop.style.display === "none" ? "block" : "none";
+}
+
+// FEELINGS
+
+const feelings = [
+  { grams: 1, text: "Chud feels a little lightheaded." },
+  { grams: 2, text: "Chud feels like he's in the clouds." },
+  { grams: 3, text: "Chud feels disconnected from reality." },
+  { grams: 4, text: "Chud is having trouble concentrating." },
+  { grams: 5, text: "Chud feels overwhelmed and unwell." },
+  { grams: 6, text: "Chud feels extremely unwell." }
+];
+
+function getFeeling() {
+
+  let current = feelings[0];
+
+  for (const feeling of feelings) {
+
+    if (smokedGrams >= feeling.grams) {
+      current = feeling;
+    }
+  }
+
+  return current.text;
+}
+
+// ADDICTION LABEL
+
+function getAddictionText() {
+
+  if (addiction.weed >= 75) return "Severe (Weed)";
+  if (addiction.weed >= 50) return "High (Weed)";
+  if (addiction.weed >= 25) return "Moderate (Weed)";
+  if (addiction.weed > 0) return "Low (Weed)";
+
+  return "None";
+}
+
+// SMOKING ANIMATION
+
+function smoke() {
 
   clearTimeout(smokingTimeout);
 
+  isSmoking = true;
+
+  character.src = "chud_smoke.gif";
+
+  character.classList.add("smoking");
+
+  game.classList.add("zoomed");
+
   smokingTimeout = setTimeout(() => {
+
+    isSmoking = false;
+
     character.src = "chud_idle.gif";
+
+    character.classList.remove("smoking");
+
+    game.classList.remove("zoomed");
+
+    message(getFeeling());
+
   }, 4000);
 }
 
@@ -260,6 +556,7 @@ function message(text) {
 // BUY ITEMS
 
 function buyItem(amount) {
+
   const cost = amount * 10;
 
   if (money < cost) {
@@ -283,6 +580,7 @@ function buyItem(amount) {
   money -= cost;
 
   if (inventory[slot] === null) {
+
     inventory[slot] = {
       name: "weed",
       quantity: 0
@@ -299,12 +597,16 @@ function buyItem(amount) {
 // UPDATE INVENTORY
 
 function updateInventory() {
+
   inventory.forEach((item, i) => {
+
     const slot = document.getElementById("slot" + i);
 
     if (!item) {
+
       slot.src = "add_box.gif";
       slot.title = "Empty slot";
+
       return;
     }
 
@@ -320,12 +622,16 @@ function updateInventory() {
 
     slot.src = image;
     slot.title = "Weed: " + item.quantity;
+
   });
 }
 
 // USE ITEMS
 
 function useItem(slot) {
+
+  if (isSmoking || isSleeping) return;
+
   const item = inventory[slot];
 
   if (!item) {
@@ -334,15 +640,24 @@ function useItem(slot) {
   }
 
   if (item.name === "weed") {
+
     if (item.quantity <= 0) return;
 
     item.quantity--;
 
-    // PLAY SMOKING ANIMATION
+    smokedGrams++;
+
+    addiction.weed = Math.min(100, addiction.weed + 5);
+
     smoke();
 
     stats.dopamine = Math.min(100, stats.dopamine + 15);
-    stats.energy = Math.min(100, stats.energy + 3);
+
+    stats.energy = Math.min(100, stats.energy + 35);
+
+    stats.health = Math.max(0, stats.health - 2);
+
+    stats.iq = Math.max(0, stats.iq - 1);
 
     message("CHUD is smoking...");
 
@@ -354,32 +669,71 @@ function useItem(slot) {
   updateGame();
 }
 
-// UPDATE STATS
+// UPDATE GAME
 
 function updateGame() {
+
   document.getElementById("moneyText").textContent =
     "$" + money.toLocaleString();
 
-  for (const stat in stats) {
+  ["dopamine", "energy", "hygiene", "health", "hunger"].forEach(stat => {
+
     document.getElementById(stat + "Text").textContent =
       Math.round(stats[stat]);
 
     document.getElementById(stat + "Bar").style.width =
-      stats[stat] + "%";
-  }
+      Math.max(0, Math.min(100, stats[stat])) + "%";
+
+  });
+
+  document.getElementById("iqText").textContent =
+    Math.round(stats.iq);
+
+  document.getElementById("addictionText").textContent =
+    getAddictionText();
 
   updateInventory();
 }
 
-// DOPAMINE NATURALLY DECAYS
+// DOPAMINE DECAY
 
 setInterval(() => {
-  if (stats.dopamine > 0) {
-    stats.dopamine = Math.max(0, stats.dopamine - 1);
-    updateGame();
-  }
+
+  if (isSleeping) return;
+
+  stats.dopamine = Math.max(0, stats.dopamine - 1);
+
+  updateGame();
+
 }, 3000);
 
+// ENERGY DECAY
+
+setInterval(() => {
+
+  if (isSleeping) return;
+
+  stats.energy = Math.max(0, stats.energy - 1);
+
+  updateGame();
+
+}, 5000);
+
+// HUNGER DECAY
+
+setInterval(() => {
+
+  if (isSleeping) return;
+
+  stats.hunger = Math.max(0, stats.hunger - 1);
+
+  updateGame();
+
+}, 8000);
+
+// START
+
+updateClock();
 updateGame();
 
 </script>
