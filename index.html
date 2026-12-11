@@ -1,0 +1,388 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHUD</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: url("background1.png") center / cover no-repeat fixed;
+  font-family: Arial, sans-serif;
+  color: white;
+}
+
+.game {
+  position: absolute;
+  width: 1280px;
+  height: 720px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(var(--scale, 1));
+  transform-origin: center;
+}
+
+.character {
+  position: absolute;
+  width: 280px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  image-rendering: pixelated;
+}
+
+.slot {
+  position: absolute;
+  width: 130px;
+  height: 130px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+
+.top-left { top: 180px; left: 320px; }
+.top-right { top: 180px; right: 320px; }
+.bottom-left { bottom: 144px; left: 256px; }
+.bottom-right { bottom: 144px; right: 256px; }
+
+.stats {
+  position: absolute;
+  top: 25px;
+  left: 25px;
+  width: 245px;
+  padding: 15px;
+  background: rgba(0,0,0,.8);
+  border: 2px solid white;
+}
+
+.stat {
+  margin: 10px 0;
+  font-size: 13px;
+}
+
+.bar {
+  height: 10px;
+  background: #333;
+  margin-top: 5px;
+}
+
+.fill {
+  height: 100%;
+  background: #69d879;
+  width: 100%;
+  transition: width .3s;
+}
+
+.money {
+  color: #79e88a;
+  font-weight: bold;
+}
+
+.shop {
+  position: absolute;
+  right: 25px;
+  top: 25px;
+  width: 240px;
+  padding: 15px;
+  background: rgba(0,0,0,.85);
+  border: 2px solid white;
+}
+
+.shop h2 {
+  font-size: 19px;
+  margin-bottom: 15px;
+}
+
+.shop-item {
+  background: #252525;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+button {
+  border: 1px solid white;
+  background: #333;
+  color: white;
+  padding: 8px;
+  cursor: pointer;
+  margin: 3px 0;
+}
+
+button:hover {
+  background: #555;
+}
+
+.shop button {
+  width: 100%;
+}
+
+.message {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,.85);
+  padding: 12px 20px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="game" id="game">
+
+  <!-- CHARACTER -->
+  <img class="character" id="character" src="chud_idle.gif" alt="CHUD">
+
+  <!-- INVENTORY SLOTS -->
+  <img class="slot top-left" id="slot0" src="add_box.gif" onclick="useItem(0)">
+  <img class="slot top-right" id="slot1" src="add_box.gif" onclick="useItem(1)">
+  <img class="slot bottom-left" id="slot2" src="add_box.gif" onclick="useItem(2)">
+  <img class="slot bottom-right" id="slot3" src="add_box.gif" onclick="useItem(3)">
+
+  <!-- STATS -->
+  <div class="stats">
+    <h2>CHUD STATS</h2>
+
+    <div class="stat">
+      DOPAMINE: <span id="dopamineText">50</span>%
+      <div class="bar"><div class="fill" id="dopamineBar"></div></div>
+    </div>
+
+    <div class="stat">
+      MONEY: <span class="money" id="moneyText">$10,000</span>
+    </div>
+
+    <div class="stat">
+      ENERGY: <span id="energyText">100</span>%
+      <div class="bar"><div class="fill" id="energyBar"></div></div>
+    </div>
+
+    <div class="stat">
+      HYGIENE: <span id="hygieneText">100</span>%
+      <div class="bar"><div class="fill" id="hygieneBar"></div></div>
+    </div>
+
+    <div class="stat">
+      HEALTH: <span id="healthText">100</span>%
+      <div class="bar"><div class="fill" id="healthBar"></div></div>
+    </div>
+  </div>
+
+  <!-- SHOP -->
+  <div class="shop">
+    <h2>ROOM SHOP</h2>
+
+    <div class="shop-item">
+      <strong>Weed</strong>
+      <p>$10 per gram</p>
+      <br>
+
+      <button onclick="buyItem(1)">BUY 1 — $10</button>
+      <button onclick="buyItem(10)">BUY 10 — $100</button>
+      <button onclick="buyItem(21)">BUY 21 — $210</button>
+    </div>
+
+    <p style="font-size:11px;color:#aaa">
+      Click an inventory slot to use an item.
+    </p>
+  </div>
+
+  <div class="message" id="message">
+    Welcome to CHUD's apartment.
+  </div>
+
+</div>
+
+<script>
+const game = document.getElementById("game");
+
+function resizeGame() {
+  const scale = Math.min(
+    window.innerWidth / 1280,
+    window.innerHeight / 720
+  );
+
+  game.style.setProperty("--scale", scale);
+}
+
+window.addEventListener("resize", resizeGame);
+resizeGame();
+
+// GAME DATA
+
+let money = 10000;
+
+let stats = {
+  dopamine: 50,
+  energy: 100,
+  hygiene: 100,
+  health: 100
+};
+
+let inventory = [null, null, null, null];
+
+// CHUD CHARACTER ANIMATION
+
+let smokingTimeout;
+
+function smoke() {
+  const character = document.getElementById("character");
+
+  character.src = "chud_smoke.gif";
+
+  clearTimeout(smokingTimeout);
+
+  smokingTimeout = setTimeout(() => {
+    character.src = "chud_idle.gif";
+  }, 4000);
+}
+
+// MESSAGES
+
+function message(text) {
+  document.getElementById("message").textContent = text;
+}
+
+// BUY ITEMS
+
+function buyItem(amount) {
+  const cost = amount * 10;
+
+  if (money < cost) {
+    message("Not enough money!");
+    return;
+  }
+
+  let slot = inventory.findIndex(
+    item => item && item.name === "weed"
+  );
+
+  if (slot === -1) {
+    slot = inventory.findIndex(item => item === null);
+  }
+
+  if (slot === -1) {
+    message("Your inventory is full!");
+    return;
+  }
+
+  money -= cost;
+
+  if (inventory[slot] === null) {
+    inventory[slot] = {
+      name: "weed",
+      quantity: 0
+    };
+  }
+
+  inventory[slot].quantity += amount;
+
+  message("Purchased " + amount + " grams of weed!");
+
+  updateGame();
+}
+
+// UPDATE INVENTORY
+
+function updateInventory() {
+  inventory.forEach((item, i) => {
+    const slot = document.getElementById("slot" + i);
+
+    if (!item) {
+      slot.src = "add_box.gif";
+      slot.title = "Empty slot";
+      return;
+    }
+
+    let image;
+
+    if (item.quantity >= 21) {
+      image = "weed3.gif";
+    } else if (item.quantity >= 10) {
+      image = "weed2.gif";
+    } else {
+      image = "weed1.gif";
+    }
+
+    slot.src = image;
+    slot.title = "Weed: " + item.quantity;
+  });
+}
+
+// USE ITEMS
+
+function useItem(slot) {
+  const item = inventory[slot];
+
+  if (!item) {
+    message("This slot is empty!");
+    return;
+  }
+
+  if (item.name === "weed") {
+    if (item.quantity <= 0) return;
+
+    item.quantity--;
+
+    // PLAY SMOKING ANIMATION
+    smoke();
+
+    stats.dopamine = Math.min(100, stats.dopamine + 15);
+    stats.energy = Math.min(100, stats.energy + 3);
+
+    message("CHUD is smoking...");
+
+    if (item.quantity <= 0) {
+      inventory[slot] = null;
+    }
+  }
+
+  updateGame();
+}
+
+// UPDATE STATS
+
+function updateGame() {
+  document.getElementById("moneyText").textContent =
+    "$" + money.toLocaleString();
+
+  for (const stat in stats) {
+    document.getElementById(stat + "Text").textContent =
+      Math.round(stats[stat]);
+
+    document.getElementById(stat + "Bar").style.width =
+      stats[stat] + "%";
+  }
+
+  updateInventory();
+}
+
+// DOPAMINE NATURALLY DECAYS
+
+setInterval(() => {
+  if (stats.dopamine > 0) {
+    stats.dopamine = Math.max(0, stats.dopamine - 1);
+    updateGame();
+  }
+}, 3000);
+
+updateGame();
+
+</script>
+
+</body>
+</html>
