@@ -47,7 +47,8 @@ body {
     width 1s ease-in-out;
 }
 
-.character.smoking {
+.character.smoking,
+.character.sleeping {
   width: 269px;
   left: calc(50% - 7px);
   transform: translate(-50%, -50%) scale(1.55);
@@ -92,7 +93,7 @@ body {
   font-weight: bold;
   text-align: center;
   margin-bottom: 15px;
-  letter-spacing: 2px;
+  letter-spacing: 1px;
 }
 
 .stat {
@@ -118,11 +119,11 @@ body {
   font-weight: bold;
 }
 
-/* SHOP */
+/* SHOP CONTAINERS */
 
 .shop {
   position: absolute;
-  right: 25px;
+  right: 230px;
   top: 25px;
   width: 240px;
   padding: 15px;
@@ -162,14 +163,14 @@ button:hover {
   width: 100%;
 }
 
-/* SHOP ICON */
+/* DRUG SHOP ICON */
 
 .shop-toggle {
   position: absolute;
-  top: 25px;
-  right: 285px;
-  width: 85px;
-  height: 85px;
+  top: 35px;
+  right: 100px;
+  width: 105px;
+  height: 105px;
   padding: 0;
   background: transparent;
   border: none;
@@ -190,14 +191,23 @@ button:hover {
   transform: none;
 }
 
+/* ELECTRONICS SHOP ICON */
+
+.electronics-toggle {
+  top: 155px;
+  right: 30px;
+  width: 110px;
+  height: 110px;
+}
+
 /* SLEEP BUTTON */
 
 .sleep-button {
   position: absolute;
-  right: 35px;
+  right: 55px;
   bottom: 115px;
-  width: 110px;
-  height: 110px;
+  width: 125px;
+  height: 125px;
   padding: 0;
   background: transparent;
   border: none;
@@ -231,7 +241,6 @@ button:hover {
   transition: opacity .3s;
   z-index: 10;
 }
-
 </style>
 </head>
 
@@ -295,17 +304,21 @@ button:hover {
 
   </div>
 
-  <!-- SHOP ICON -->
+  <!-- SHOP ICONS -->
 
-  <button class="shop-toggle" onclick="toggleShop()" title="Shop">
-    <img src="pillicon.gif" alt="Shop">
+  <button class="shop-toggle" onclick="toggleShop()" title="Drugs">
+    <img src="pillicon.gif" alt="Drugs">
   </button>
 
-  <!-- SHOP -->
+  <button class="shop-toggle electronics-toggle" onclick="toggleElectronicsShop()" title="Electronics">
+    <img src="electronicsicon.gif" alt="Electronics">
+  </button>
+
+  <!-- DRUG SHOP -->
 
   <div class="shop" id="shop">
 
-    <h2>ROOM SHOP</h2>
+    <h2>Drugs</h2>
 
     <div class="shop-item">
       <strong>Weed</strong>
@@ -315,6 +328,25 @@ button:hover {
       <button onclick="buyItem(1)">BUY 1 — $10</button>
       <button onclick="buyItem(10)">BUY 10 — $100</button>
       <button onclick="buyItem(21)">BUY 21 — $210</button>
+    </div>
+
+    <p style="font-size:11px;color:#aaa">
+      Click an inventory slot to use an item.
+    </p>
+
+  </div>
+
+  <!-- ELECTRONICS SHOP -->
+
+  <div class="shop" id="electronicsShop">
+
+    <h2>Electronics</h2>
+
+    <div class="shop-item">
+      <strong>Computer</strong>
+      <p>$500</p>
+      <br>
+      <button onclick="buyComputer()">BUY — $500</button>
     </div>
 
     <p style="font-size:11px;color:#aaa">
@@ -345,7 +377,6 @@ const character = document.getElementById("character");
 // RESPONSIVE GAME
 
 function resizeGame() {
-
   const scale = Math.min(
     window.innerWidth / 1280,
     window.innerHeight / 720
@@ -384,12 +415,10 @@ let isSleeping = false;
 let smokingTimeout;
 
 // GAME CLOCK
-// One in-game minute = one real-life second.
 
 let gameMinutes = 0;
 
 function getClockText() {
-
   let totalMinutes = gameMinutes % 1440;
 
   let hours = Math.floor(totalMinutes / 60);
@@ -398,7 +427,6 @@ function getClockText() {
   let period = hours >= 12 ? "PM" : "AM";
 
   let displayHour = hours % 12;
-
   if (displayHour === 0) displayHour = 12;
 
   return (
@@ -413,20 +441,16 @@ function updateClock() {
 }
 
 function isSleepTime() {
-
   const hour = Math.floor((gameMinutes % 1440) / 60);
-
   return hour >= 21 || hour < 3;
 }
 
 // GAME TIME
 
 setInterval(() => {
-
   if (isSleeping) return;
 
   gameMinutes++;
-
   updateClock();
 
 }, 1000);
@@ -445,6 +469,8 @@ function sleep() {
   isSleeping = true;
 
   character.src = "chud_sleep.gif";
+  character.classList.add("sleeping");
+  game.classList.add("zoomed");
 
   message("CHUD is sleeping...");
 
@@ -452,13 +478,13 @@ function sleep() {
 
     const currentDay = Math.floor(gameMinutes / 1440);
 
-    // Wake up at 7 AM.
-
     gameMinutes = currentDay * 1440 + 420;
 
     isSleeping = false;
 
     character.src = "chud_idle.gif";
+    character.classList.remove("sleeping");
+    game.classList.remove("zoomed");
 
     stats.energy = 100;
     stats.hunger = Math.max(0, stats.hunger - 10);
@@ -474,11 +500,21 @@ function sleep() {
 // SHOP TOGGLE
 
 function toggleShop() {
-
   const shop = document.getElementById("shop");
+  const electronicsShop = document.getElementById("electronicsShop");
 
+  electronicsShop.style.display = "none";
   shop.style.display =
     shop.style.display === "none" ? "block" : "none";
+}
+
+function toggleElectronicsShop() {
+  const shop = document.getElementById("shop");
+  const electronicsShop = document.getElementById("electronicsShop");
+
+  shop.style.display = "none";
+  electronicsShop.style.display =
+    electronicsShop.style.display === "none" ? "block" : "none";
 }
 
 // FEELINGS
@@ -493,11 +529,9 @@ const feelings = [
 ];
 
 function getFeeling() {
-
   let current = feelings[0];
 
   for (const feeling of feelings) {
-
     if (smokedGrams >= feeling.grams) {
       current = feeling;
     }
@@ -509,7 +543,6 @@ function getFeeling() {
 // ADDICTION LABEL
 
 function getAddictionText() {
-
   if (addiction.weed >= 75) return "Severe (Weed)";
   if (addiction.weed >= 50) return "High (Weed)";
   if (addiction.weed >= 25) return "Moderate (Weed)";
@@ -527,9 +560,7 @@ function smoke() {
   isSmoking = true;
 
   character.src = "chud_smoke.gif";
-
   character.classList.add("smoking");
-
   game.classList.add("zoomed");
 
   smokingTimeout = setTimeout(() => {
@@ -537,9 +568,7 @@ function smoke() {
     isSmoking = false;
 
     character.src = "chud_idle.gif";
-
     character.classList.remove("smoking");
-
     game.classList.remove("zoomed");
 
     message(getFeeling());
@@ -580,7 +609,6 @@ function buyItem(amount) {
   money -= cost;
 
   if (inventory[slot] === null) {
-
     inventory[slot] = {
       name: "weed",
       quantity: 0
@@ -594,6 +622,35 @@ function buyItem(amount) {
   updateGame();
 }
 
+// BUY COMPUTER
+
+function buyComputer() {
+  const cost = 500;
+
+  if (money < cost) {
+    message("Not enough money!");
+    return;
+  }
+
+  if (inventory.some(item => item && item.name === "computer")) {
+    message("CHUD already owns a computer!");
+    return;
+  }
+
+  const slot = inventory.findIndex(item => item === null);
+
+  if (slot === -1) {
+    message("Your inventory is full!");
+    return;
+  }
+
+  money -= cost;
+  inventory[slot] = { name: "computer" };
+
+  message("Purchased a computer!");
+  updateGame();
+}
+
 // UPDATE INVENTORY
 
 function updateInventory() {
@@ -603,14 +660,18 @@ function updateInventory() {
     const slot = document.getElementById("slot" + i);
 
     if (!item) {
-
       slot.src = "add_box.gif";
       slot.title = "Empty slot";
-
       return;
     }
 
     let image;
+
+    if (item.name === "computer") {
+      slot.src = "computer.gif";
+      slot.title = "Computer";
+      return;
+    }
 
     if (item.quantity >= 21) {
       image = "weed3.gif";
@@ -639,12 +700,16 @@ function useItem(slot) {
     return;
   }
 
+  if (item.name === "computer") {
+    message("CHUD is using the computer.");
+    return;
+  }
+
   if (item.name === "weed") {
 
     if (item.quantity <= 0) return;
 
     item.quantity--;
-
     smokedGrams++;
 
     addiction.weed = Math.min(100, addiction.weed + 5);
@@ -652,11 +717,8 @@ function useItem(slot) {
     smoke();
 
     stats.dopamine = Math.min(100, stats.dopamine + 15);
-
     stats.energy = Math.min(100, stats.energy + 35);
-
     stats.health = Math.max(0, stats.health - 2);
-
     stats.iq = Math.max(0, stats.iq - 1);
 
     message("CHUD is smoking...");
