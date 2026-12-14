@@ -88,9 +88,11 @@ body {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity .25s ease, visibility 0s linear .25s;
+  transition: none;
   z-index: 8;
 }
+
+/* ACTION LOG */
 
 .action-log {
   position: absolute;
@@ -99,21 +101,29 @@ body {
   width: 200px;
   height: 100px;
   padding: 10px;
-  background: rgba(0,0,0,.85);
-  border: 2px solid white;
-  overflow-y: auto;
+  background: transparent;
+  border: none;
+  overflow: hidden;
   font-size: 11px;
+  color: black;
   z-index: 4;
 }
 
 .action-log h3 {
-  font-size: 14px;
   margin-bottom: 7px;
+}
+
+.action-log h3 img {
+  width: 120px;
+  height: 25px;
+  object-fit: contain;
+  object-position: left center;
+  image-rendering: pixelated;
 }
 
 .action-log-entry {
   margin: 4px 0;
-  color: #ddd;
+  color: black;
   overflow-wrap: break-word;
 }
 
@@ -125,8 +135,9 @@ body {
   left: 25px;
   width: 245px;
   padding: 15px;
-  background: rgba(0,0,0,.8);
-  border: 2px solid white;
+  background: transparent;
+  border: none;
+  color: black;
 }
 
 .clock {
@@ -135,28 +146,43 @@ body {
   text-align: center;
   margin-bottom: 15px;
   letter-spacing: 1px;
+  color: black;
 }
 
 .stat {
   margin: 10px 0;
   font-size: 13px;
+  color: black;
+}
+
+.stat-icon {
+  height: 19px;
+  width: auto;
+  max-width: 105px;
+  object-fit: contain;
+  vertical-align: middle;
+  image-rendering: pixelated;
 }
 
 .bar {
   height: 10px;
   background: #333;
   margin-top: 5px;
+  border: 1px solid black;
+  border-radius: 10px;
+  overflow: hidden;
 }
 
 .fill {
   height: 100%;
-  background: #69d879;
+  background: #00c853;
   width: 100%;
-  transition: width .3s;
+  transition: width .3s, background-color .3s;
+  border-radius: 10px;
 }
 
 .money {
-  color: #79e88a;
+  color: black;
   font-weight: bold;
 }
 
@@ -183,6 +209,125 @@ body {
   background: #252525;
   padding: 10px;
   margin-bottom: 10px;
+}
+
+/* NEW SHOP INTERFACE */
+
+.shop-items {
+  position: absolute;
+  right: 105px;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 9px;
+  width: max-content;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(100px) scale(.85);
+  transform-origin: right center;
+  transition:
+    transform .65s cubic-bezier(.34, 1.56, .64, 1),
+    opacity .35s ease,
+    visibility .35s;
+  z-index: 7;
+}
+
+#shopItems {
+  top: 48px;
+}
+
+#electronicsItems {
+  top: 168px;
+}
+
+#miscItems {
+  top: 288px;
+}
+
+.shop-items.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(0) scale(1);
+}
+
+.shop-product {
+  position: relative;
+  width: 65px;
+  height: 75px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.shop-product img {
+  width: 65px;
+  height: 65px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  transition: transform .2s ease;
+}
+
+.shop-product:hover img {
+  transform: scale(1.12);
+}
+
+.shop-product-price {
+  position: absolute;
+  top: 69px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-5px);
+  background: rgba(0,0,0,.9);
+  color: white;
+  border: 1px solid white;
+  padding: 4px 7px;
+  font-size: 11px;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .2s, transform .2s;
+  z-index: 10;
+}
+
+.shop-product:hover .shop-product-price {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+.shop-product .shop-buy-options {
+  position: absolute;
+  top: 92px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 130px;
+  background: rgba(0,0,0,.95);
+  border: 1px solid white;
+  padding: 7px;
+  display: none;
+  z-index: 11;
+}
+
+.shop-product:hover .shop-buy-options {
+  display: block;
+}
+
+.shop-product .shop-buy-options button {
+  width: 100%;
+  font-size: 10px;
+  padding: 5px;
+}
+
+.shop-product.empty {
+  cursor: default;
+}
+
+.shop-product.empty:hover img {
+  transform: none;
 }
 
 /* BUTTONS */
@@ -304,10 +449,10 @@ button:hover {
 
   <!-- INVENTORY -->
 
-  <img class="slot top-left" id="slot0" src="add_box.gif" onclick="useItem(0)">
-  <img class="slot top-right" id="slot1" src="add_box.gif" onclick="useItem(1)">
-  <img class="slot bottom-left" id="slot2" src="add_box.gif" onclick="useItem(2)">
-  <img class="slot bottom-right" id="slot3" src="add_box.gif" onclick="useItem(3)">
+  <img class="slot top-left" id="slot0" src="add_box.gif">
+  <img class="slot top-right" id="slot1" src="add_box.gif">
+  <img class="slot bottom-left" id="slot2" src="add_box.gif">
+  <img class="slot bottom-right" id="slot3" src="add_box.gif">
 
   <!-- STATS -->
 
@@ -316,40 +461,48 @@ button:hover {
     <div class="clock" id="clock">12:00 AM</div>
 
     <div class="stat">
-      DOPAMINE: <span id="dopamineText">50</span>%
+      <img class="stat-icon" src="dopamine.gif" alt="Dopamine">:
+      <span id="dopamineText">50</span>%
       <div class="bar"><div class="fill" id="dopamineBar"></div></div>
     </div>
 
     <div class="stat">
-      MONEY: <span class="money" id="moneyText">$10,000</span>
+      <img class="stat-icon" src="money.gif" alt="Money">:
+      <span class="money" id="moneyText">$10,000</span>
     </div>
 
     <div class="stat">
-      ENERGY: <span id="energyText">100</span>%
+      <img class="stat-icon" src="energy.gif" alt="Energy">:
+      <span id="energyText">100</span>%
       <div class="bar"><div class="fill" id="energyBar"></div></div>
     </div>
 
     <div class="stat">
-      HYGIENE: <span id="hygieneText">100</span>%
+      <img class="stat-icon" src="hygiene.gif" alt="Hygiene">:
+      <span id="hygieneText">100</span>%
       <div class="bar"><div class="fill" id="hygieneBar"></div></div>
     </div>
 
     <div class="stat">
-      HEALTH: <span id="healthText">100</span>%
+      <img class="stat-icon" src="health.gif" alt="Health">:
+      <span id="healthText">100</span>%
       <div class="bar"><div class="fill" id="healthBar"></div></div>
     </div>
 
     <div class="stat">
-      HUNGER: <span id="hungerText">100</span>%
+      <img class="stat-icon" src="hunger.gif" alt="Hunger">:
+      <span id="hungerText">100</span>%
       <div class="bar"><div class="fill" id="hungerBar"></div></div>
     </div>
 
     <div class="stat">
-      IQ: <span id="iqText">100</span>
+      <img class="stat-icon" src="iq.gif" alt="IQ">:
+      <span id="iqText">100</span>
     </div>
 
     <div class="stat">
-      ADDICTION: <span id="addictionText">None</span>
+      <img class="stat-icon" src="addiction.gif" alt="Addiction">:
+      <span id="addictionText">None</span>
     </div>
 
   </div>
@@ -368,64 +521,105 @@ button:hover {
     <img src="miscicon.gif" alt="Misc">
   </button>
 
-  <!-- DRUG SHOP -->
+  <!-- NEW SHOP ITEM ROWS -->
+
+  <div class="shop-items" id="shopItems">
+
+    <div class="shop-product" onclick="buyItem(1)">
+      <img src="weed1.gif" alt="Weed">
+      <div class="shop-product-price">$10 per gram</div>
+      <div class="shop-buy-options">
+        <button onclick="event.stopPropagation();buyItem(1)">BUY 1 — $10</button>
+        <button onclick="event.stopPropagation();buyItem(10)">BUY 10 — $100</button>
+        <button onclick="event.stopPropagation();buyItem(21)">BUY 21 — $210</button>
+      </div>
+    </div>
+
+    <div class="shop-product empty"><img src="slot.gif" alt="Item template"></div>
+    <div class="shop-product empty"><img src="slot.gif" alt="Item template"></div>
+    <div class="shop-product empty"><img src="slot.gif" alt="Item template"></div>
+    <div class="shop-product empty"><img src="slot.gif" alt="Item template"></div>
+    <div class="shop-product empty"><img src="slot.gif" alt="Item template"></div>
+
+  </div>
+
+  <div class="shop-items" id="electronicsItems">
+
+    <div class="shop-product">
+      <img src="computer.gif" alt="Computer">
+      <div class="shop-product-price">$500</div>
+      <div class="shop-buy-options">
+        <button onclick="buyComputer()">BUY — $500</button>
+      </div>
+    </div>
+
+    <div class="shop-product empty"><img src="slot.gif" alt="Item template"></div>
+    <div class="shop-product empty"><img src="slot.gif" alt="Item template"></div>
+    <div class="shop-product empty"><img src="slot.gif" alt="Item template"></div>
+    <div class="shop-product empty"><img src="slot.gif" alt="Item template"></div>
+    <div class="shop-product empty"><img src="slot.gif" alt="Item template"></div>
+
+  </div>
+
+  <div class="shop-items" id="miscItems">
+
+    <div class="shop-product">
+      <img src="dog.gif" alt="Dog">
+      <div class="shop-product-price">$250</div>
+      <div class="shop-buy-options">
+        <button onclick="buyDog()">BUY — $250</button>
+      </div>
+    </div>
+
+    <div class="shop-product empty"><img src="slot.gif" alt="Item template"></div>
+    <div class="shop-product empty"><img src="slot.gif" alt="Item template"></div>
+    <div class="shop-product empty"><img src="slot.gif" alt="Item template"></div>
+    <div class="shop-product empty"><img src="slot.gif" alt="Item template"></div>
+    <div class="shop-product empty"><img src="slot.gif" alt="Item template"></div>
+
+  </div>
+
+  <!-- ORIGINAL SHOP CONTAINERS -->
 
   <div class="shop" id="shop">
-
     <h2>Drugs</h2>
-
     <div class="shop-item">
       <strong>Weed</strong>
       <p>$10 per gram</p>
       <br>
-
       <button onclick="buyItem(1)">BUY 1 — $10</button>
       <button onclick="buyItem(10)">BUY 10 — $100</button>
       <button onclick="buyItem(21)">BUY 21 — $210</button>
     </div>
-
     <p style="font-size:11px;color:#aaa">
       Click an inventory slot to use an item.
     </p>
-
   </div>
 
-  <!-- ELECTRONICS SHOP -->
-
   <div class="shop" id="electronicsShop">
-
     <h2>Electronics</h2>
-
     <div class="shop-item">
       <strong>Computer</strong>
       <p>$500</p>
       <br>
       <button onclick="buyComputer()">BUY — $500</button>
     </div>
-
     <p style="font-size:11px;color:#aaa">
       Click an inventory slot to use an item.
     </p>
-
   </div>
 
-  <!-- MISC SHOP -->
-
   <div class="shop" id="miscShop">
-
     <h2>Misc</h2>
-
     <div class="shop-item">
       <strong>Dog</strong>
       <p>$250</p>
       <br>
       <button onclick="buyDog()">BUY — $250</button>
     </div>
-
     <p style="font-size:11px;color:#aaa">
       Click an inventory slot to interact with an item.
     </p>
-
   </div>
 
   <!-- SLEEP BUTTON -->
@@ -437,7 +631,7 @@ button:hover {
   <!-- ACTION LOG -->
 
   <div class="action-log" id="actionLog">
-    <h3>ACTION LOG</h3>
+    <h3><img src="actionlog.gif" alt="Action Log"></h3>
     <div id="actionLogEntries"></div>
   </div>
 
@@ -547,6 +741,8 @@ function sleep() {
     return;
   }
 
+  hideAllInventoryActions();
+
   isSleeping = true;
 
   character.src = "chud_sleep.gif";
@@ -580,34 +776,47 @@ function sleep() {
 
 // SHOP TOGGLE
 
-function toggleShop() {
-  const shop = document.getElementById("shop");
-  const electronicsShop = document.getElementById("electronicsShop");
-  const miscShop = document.getElementById("miscShop");
+function closeAllShops() {
+  document.getElementById("shopItems").classList.remove("open");
+  document.getElementById("electronicsItems").classList.remove("open");
+  document.getElementById("miscItems").classList.remove("open");
 
-  electronicsShop.style.display = "none";
-  miscShop.style.display = "none";
-  shop.style.display = getComputedStyle(shop).display === "none" ? "block" : "none";
+  document.getElementById("shop").style.display = "none";
+  document.getElementById("electronicsShop").style.display = "none";
+  document.getElementById("miscShop").style.display = "none";
+}
+
+function toggleShop() {
+  const items = document.getElementById("shopItems");
+  const wasOpen = items.classList.contains("open");
+
+  closeAllShops();
+
+  if (!wasOpen) {
+    items.classList.add("open");
+  }
 }
 
 function toggleElectronicsShop() {
-  const shop = document.getElementById("shop");
-  const electronicsShop = document.getElementById("electronicsShop");
-  const miscShop = document.getElementById("miscShop");
+  const items = document.getElementById("electronicsItems");
+  const wasOpen = items.classList.contains("open");
 
-  shop.style.display = "none";
-  miscShop.style.display = "none";
-  electronicsShop.style.display = getComputedStyle(electronicsShop).display === "none" ? "block" : "none";
+  closeAllShops();
+
+  if (!wasOpen) {
+    items.classList.add("open");
+  }
 }
 
 function toggleMiscShop() {
-  const shop = document.getElementById("shop");
-  const electronicsShop = document.getElementById("electronicsShop");
-  const miscShop = document.getElementById("miscShop");
+  const items = document.getElementById("miscItems");
+  const wasOpen = items.classList.contains("open");
 
-  shop.style.display = "none";
-  electronicsShop.style.display = "none";
-  miscShop.style.display = getComputedStyle(miscShop).display === "none" ? "block" : "none";
+  closeAllShops();
+
+  if (!wasOpen) {
+    items.classList.add("open");
+  }
 }
 
 // FEELINGS
@@ -651,6 +860,8 @@ function smoke() {
   clearTimeout(smokingTimeout);
 
   isSmoking = true;
+
+  hideAllInventoryActions();
 
   character.src = "chud_smoke.gif";
   character.classList.add("smoking");
@@ -787,29 +998,36 @@ function buyDog() {
 // INVENTORY USE / SELL CONTROLS
 
 const inventoryActions = [];
+let selectedInventorySlot = null;
 
 function createInventoryActions() {
+
   inventory.forEach((item, i) => {
+
     const slot = document.getElementById("slot" + i);
 
     const useButton = document.createElement("img");
     useButton.src = "use.gif";
     useButton.alt = "Use";
     useButton.className = "inventory-action";
+
     useButton.addEventListener("click", (event) => {
       event.stopPropagation();
-      useItem(i);
+
       hideInventoryActions(i);
+      useItem(i);
     });
 
     const sellButton = document.createElement("img");
     sellButton.src = "sell.gif";
     sellButton.alt = "Sell";
     sellButton.className = "inventory-action";
+
     sellButton.addEventListener("click", (event) => {
       event.stopPropagation();
-      sellItem(i);
+
       hideInventoryActions(i);
+      sellItem(i);
     });
 
     game.appendChild(useButton);
@@ -817,72 +1035,105 @@ function createInventoryActions() {
 
     inventoryActions[i] = { useButton, sellButton };
 
-    slot.addEventListener("mouseenter", () => showInventoryActions(i));
-    slot.addEventListener("mouseleave", () => {
-      setTimeout(() => {
-        const controls = inventoryActions[i];
-        if (controls && !controls.useButton.matches(":hover") &&
-            !controls.sellButton.matches(":hover")) {
-          hideInventoryActions(i);
-        }
-      }, 100);
+    // CLICKING AN ITEM SELECTS IT, NOT USES IT
+
+    slot.addEventListener("click", (event) => {
+      event.stopPropagation();
+
+      if (!inventory[i] || isSleeping || isSmoking) {
+        hideAllInventoryActions();
+        return;
+      }
+
+      if (selectedInventorySlot === i) {
+        hideAllInventoryActions();
+      } else {
+        hideAllInventoryActions();
+        selectedInventorySlot = i;
+        showInventoryActions(i);
+      }
     });
 
-    [useButton, sellButton].forEach(button => {
-      button.addEventListener("mouseenter", () => showInventoryActions(i));
-      button.addEventListener("mouseleave", () => {
-        setTimeout(() => {
-          if (!slot.matches(":hover") &&
-              !useButton.matches(":hover") &&
-              !sellButton.matches(":hover")) {
-            hideInventoryActions(i);
-          }
-        }, 100);
-      });
-    });
+  });
+
+  // CLICK OUTSIDE INVENTORY TO DESELECT
+
+  document.addEventListener("click", () => {
+    hideAllInventoryActions();
   });
 
   positionInventoryActions();
 }
 
 function positionInventoryActions() {
+
   inventory.forEach((item, i) => {
+
     const slot = document.getElementById("slot" + i);
     const controls = inventoryActions[i];
+
     if (!controls) return;
 
     const left = slot.offsetLeft + (slot.offsetWidth - 110) / 2;
+
     controls.useButton.style.left = left + "px";
     controls.useButton.style.top = (slot.offsetTop - 62) + "px";
+
     controls.sellButton.style.left = left + "px";
     controls.sellButton.style.top = (slot.offsetTop + slot.offsetHeight - 2) + "px";
+
   });
 }
 
 function showInventoryActions(i) {
+
   if (!inventory[i] || isSleeping || isSmoking) return;
+
   const controls = inventoryActions[i];
   if (!controls) return;
+
   controls.useButton.style.visibility = "visible";
   controls.sellButton.style.visibility = "visible";
+
   controls.useButton.style.pointerEvents = "auto";
   controls.sellButton.style.pointerEvents = "auto";
+
   controls.useButton.style.opacity = "1";
   controls.sellButton.style.opacity = "1";
 }
 
 function hideInventoryActions(i) {
+
   const controls = inventoryActions[i];
   if (!controls) return;
+
   controls.useButton.style.opacity = "0";
   controls.sellButton.style.opacity = "0";
+
   controls.useButton.style.visibility = "hidden";
   controls.sellButton.style.visibility = "hidden";
+
   controls.useButton.style.pointerEvents = "none";
   controls.sellButton.style.pointerEvents = "none";
+
+  if (selectedInventorySlot === i) {
+    selectedInventorySlot = null;
+  }
+}
+
+function hideAllInventoryActions() {
+
+  inventoryActions.forEach((controls, i) => {
+    if (controls) {
+      hideInventoryActions(i);
+    }
+  });
+
+  selectedInventorySlot = null;
 }
 
 function sellItem(slot) {
+
   const item = inventory[slot];
   if (!item) return;
 
@@ -897,12 +1148,15 @@ function sellItem(slot) {
   }
 
   money += refund;
+
   const soldName = item.name === "weed"
     ? item.quantity + " grams of weed"
     : item.name;
 
   inventory[slot] = null;
+
   message("Sold " + soldName + " for $" + refund + ".");
+
   updateGame();
 }
 
@@ -917,6 +1171,9 @@ function updateInventory() {
     if (!item) {
       slot.src = "add_box.gif";
       slot.title = "Empty slot";
+
+      hideInventoryActions(i);
+
       return;
     }
 
@@ -946,6 +1203,8 @@ function updateInventory() {
     slot.title = "Weed: " + item.quantity;
 
   });
+
+  positionInventoryActions();
 }
 
 // USE ITEMS
@@ -956,10 +1215,7 @@ function useItem(slot) {
 
   const item = inventory[slot];
 
-  if (!item) {
-    message("This slot is empty!");
-    return;
-  }
+  if (!item) return;
 
   if (item.name === "computer") {
     message("CHUD is using the computer.");
@@ -1006,11 +1262,29 @@ function updateGame() {
 
   ["dopamine", "energy", "hygiene", "health", "hunger"].forEach(stat => {
 
+    const value = Math.max(0, Math.min(100, stats[stat]));
+
     document.getElementById(stat + "Text").textContent =
       Math.round(stats[stat]);
 
-    document.getElementById(stat + "Bar").style.width =
-      Math.max(0, Math.min(100, stats[stat])) + "%";
+    const bar = document.getElementById(stat + "Bar");
+
+    bar.style.width = value + "%";
+
+    // GREEN TO YELLOW TO RED
+
+    let red, green;
+
+    if (value >= 50) {
+      red = Math.round(255 * (100 - value) / 50);
+      green = 200;
+    } else {
+      red = 255;
+      green = Math.round(200 * value / 50);
+    }
+
+    bar.style.backgroundColor =
+      `rgb(${red}, ${green}, 0)`;
 
   });
 
