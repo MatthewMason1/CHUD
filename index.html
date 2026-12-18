@@ -71,10 +71,10 @@ body {
   pointer-events: none;
 }
 
-.top-left { top: 180px; left: 320px; }
-.top-right { top: 180px; right: 320px; }
-.bottom-left { bottom: 144px; left: 256px; }
-.bottom-right { bottom: 144px; right: 256px; }
+.top-left { top: 180px; left: 360px; }
+.top-right { top: 180px; right: 360px; }
+.bottom-left { bottom: 144px; left: 280px; }
+.bottom-right { bottom: 144px; right: 280px; }
 
 /* INVENTORY ACTIONS */
 
@@ -97,9 +97,9 @@ body {
 .action-log {
   position: absolute;
   left: 30px;
-  bottom: 25px;
+  bottom: 50px;
   width: 200px;
-  height: 100px;
+  height: 150px;
   padding: 10px;
   background: transparent;
   border: none;
@@ -211,57 +211,85 @@ body {
   margin-bottom: 10px;
 }
 
-/* NEW SHOP INTERFACE */
+/* ONE-ITEM SHOP CAROUSELS */
 
 .shop-items {
   position: absolute;
-  right: 105px;
   display: flex;
-  flex-direction: row-reverse;
+  flex-direction: row;
   align-items: center;
-  gap: 9px;
-  width: max-content;
+  justify-content: center;
+  gap: 7px;
+  width: 175px;
+  height: 90px;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: translateX(100px) scale(.85);
-  transform-origin: right center;
-  transition:
-    transform .65s cubic-bezier(.34, 1.56, .64, 1),
-    opacity .35s ease,
-    visibility .35s;
   z-index: 7;
 }
 
 #shopItems {
   top: 48px;
+  right: 250px;
 }
 
 #electronicsItems {
   top: 168px;
+  right: 190px;
 }
 
 #miscItems {
   top: 288px;
+  right: 130px;
 }
 
 .shop-items.open {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transform: translateX(0) scale(1);
+}
+
+.shop-arrow {
+  width: 30px;
+  height: 42px;
+  min-width: 30px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.shop-arrow:hover {
+  background: transparent;
+}
+
+.shop-arrow img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.shop-arrow.previous img {
+  transform: scaleX(-1);
 }
 
 .shop-product {
   position: relative;
   width: 65px;
   height: 75px;
-  display: flex;
+  display: none;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
   cursor: pointer;
   flex-shrink: 0;
+}
+
+.shop-product.active {
+  display: flex;
 }
 
 .shop-product img {
@@ -524,6 +552,10 @@ button:hover {
   <!-- NEW SHOP ITEM ROWS -->
 
   <div class="shop-items" id="shopItems">
+    <button class="shop-arrow previous" onclick="event.stopPropagation();changeShopItem('shopItems', -1)" title="Previous item">
+      <img src="arrow.gif" alt="Previous">
+    </button>
+
 
     <div class="shop-product" onclick="buyItem(1)">
       <img src="weed1.gif" alt="Weed">
@@ -541,9 +573,16 @@ button:hover {
     <div class="shop-product empty"><img src="slot.gif" alt="Item template"></div>
     <div class="shop-product empty"><img src="slot.gif" alt="Item template"></div>
 
+    <button class="shop-arrow next" onclick="event.stopPropagation();changeShopItem('shopItems', 1)" title="Next item">
+      <img src="arrow.gif" alt="Next">
+    </button>
   </div>
 
   <div class="shop-items" id="electronicsItems">
+    <button class="shop-arrow previous" onclick="event.stopPropagation();changeShopItem('electronicsItems', -1)" title="Previous item">
+      <img src="arrow.gif" alt="Previous">
+    </button>
+
 
     <div class="shop-product">
       <img src="computer.gif" alt="Computer">
@@ -559,9 +598,16 @@ button:hover {
     <div class="shop-product empty"><img src="slot.gif" alt="Item template"></div>
     <div class="shop-product empty"><img src="slot.gif" alt="Item template"></div>
 
+    <button class="shop-arrow next" onclick="event.stopPropagation();changeShopItem('electronicsItems', 1)" title="Next item">
+      <img src="arrow.gif" alt="Next">
+    </button>
   </div>
 
   <div class="shop-items" id="miscItems">
+    <button class="shop-arrow previous" onclick="event.stopPropagation();changeShopItem('miscItems', -1)" title="Previous item">
+      <img src="arrow.gif" alt="Previous">
+    </button>
+
 
     <div class="shop-product">
       <img src="dog.gif" alt="Dog">
@@ -577,6 +623,9 @@ button:hover {
     <div class="shop-product empty"><img src="slot.gif" alt="Item template"></div>
     <div class="shop-product empty"><img src="slot.gif" alt="Item template"></div>
 
+    <button class="shop-arrow next" onclick="event.stopPropagation();changeShopItem('miscItems', 1)" title="Next item">
+      <img src="arrow.gif" alt="Next">
+    </button>
   </div>
 
   <!-- ORIGINAL SHOP CONTAINERS -->
@@ -773,6 +822,37 @@ function sleep() {
 
   }, 5000);
 }
+
+// SHOP ITEM CAROUSELS
+
+const shopItemIndexes = {
+  shopItems: 0,
+  electronicsItems: 0,
+  miscItems: 0
+};
+
+function showShopItem(containerId) {
+  const container = document.getElementById(containerId);
+  const products = container.querySelectorAll(".shop-product");
+  const currentIndex = shopItemIndexes[containerId];
+
+  products.forEach((product, index) => {
+    product.classList.toggle("active", index === currentIndex);
+  });
+}
+
+function changeShopItem(containerId, direction) {
+  const container = document.getElementById(containerId);
+  const products = container.querySelectorAll(".shop-product");
+  if (!products.length) return;
+
+  shopItemIndexes[containerId] =
+    (shopItemIndexes[containerId] + direction + products.length) % products.length;
+
+  showShopItem(containerId);
+}
+
+Object.keys(shopItemIndexes).forEach(showShopItem);
 
 // SHOP TOGGLE
 
